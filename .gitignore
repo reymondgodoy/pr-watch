@@ -1,0 +1,6 @@
+prs*.db*
+pr_watch.log
+pr_watch.lock
+pr_watch.stop
+__pycache__/
+
