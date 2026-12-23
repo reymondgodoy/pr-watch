@@ -72,6 +72,31 @@ Which PRs are picked: open or draft, not from a fork, without a session, and wit
 
 The database `prs-<repository folder>.db` and the log `pr_watch.log` are written next to the script.
 
+## Or put it inside your project
+
+1. Copy `pr_watch.py` into the root of your project (the folder that contains `.git`).
+2. Copy `.agents/prompt.md` to `.agents/prompt.md` in that same root, and write your prompt in it. If your project already has an `.agents` folder, add only the file.
+3. Add these lines to your project's `.gitignore`, so Git does not pick up the database and logs:
+
+```
+/prs-*.db*
+/pr_watch.log
+/pr_watch.lock
+/pr_watch.stop
+```
+
+4. From the project root, preview and then run it:
+
+```powershell
+python pr_watch.py --max-sessions 1
+```
+
+```powershell
+python pr_watch.py --live --max-sessions 1
+```
+
+Commit `pr_watch.py`, `.agents/prompt.md` and `.gitignore` if your team should have them. If your `.gitignore` excludes hidden folders, add `!.agents/` so the prompt is not left out.
+
 ## Running without clicks
 
 1. In a cloud session, open the pull request **⋯** menu, choose **Auto-archive settings**, and turn it on for merged and closed PRs if offered.
