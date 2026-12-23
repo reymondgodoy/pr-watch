@@ -43,24 +43,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 
-# What each session is told. Override it with --prompt-file. Only the PR number is
-# filled in: titles and bodies are written by other people and must not become
-# instructions.
-DEFAULT_PROMPT = """\
-Complete pull request #{PR_NUMBER} of this repository.
-
-Read its description, diff, comments, reviews and CI results, then fix failing
-checks and valid review findings. Run the tests that cover what you change.
-Resolve merge conflicts by merging the base branch, never by rebasing. Push only
-to this pull request's own head branch. Subscribe to the pull request and handle
-new failures, review comments and conflicts.
-
-Never force-push, merge, close, or change draft status. If someone else pushes
-while you work, or you cannot push to that branch, stop and report it.
-
-This session is already named, so do not rename it.
-"""
-PROMPT_FILE = None  # set by --prompt-file
+# What each session is told: edit .agents/prompt.md, or use --prompt-file. Only
+# {PR_NUMBER} is filled in: titles and bodies are written by other people and
+# must not become instructions.
+PROMPT_FILE = HERE / ".agents" / "prompt.md"
 IDLE_HOURS = 2  # a newer commit suggests someone is still working on the PR
 MAX_ATTEMPTS = 3
 MAX_ACTIVE = 15
@@ -81,7 +67,7 @@ class Unsure(RuntimeError):
 
 
 def prompt_for(number):
-    text = PROMPT_FILE.read_text(encoding="utf-8") if PROMPT_FILE else DEFAULT_PROMPT
+    text = PROMPT_FILE.read_text(encoding="utf-8")
     return text.strip().replace("{PR_NUMBER}", str(number))
 
 
@@ -464,7 +450,7 @@ def main(argv=None):
     parser.add_argument("--repo-dir", type=Path, default=Path.cwd(),
                         help="clone to watch (default: current folder)")
     parser.add_argument("--prompt-file", type=Path,
-                        help="your own prompt; {PR_NUMBER} is filled in")
+                        help="prompt file (default: .agents/prompt.md next to the script)")
     parser.add_argument("--db", type=Path,
                         help="default: prs-<repository folder>.db next to the script")
     parser.add_argument("--status", action="store_true")
@@ -480,11 +466,15 @@ def main(argv=None):
         return 1
     # One database per repository: PR numbers from two must never mix.
     args.db = args.db or HERE / f"prs-{args.repo_dir.resolve().name}.db"
+    global PROMPT_FILE
     if args.prompt_file:
-        global PROMPT_FILE
         PROMPT_FILE = args.prompt_file.resolve()
-        if not PROMPT_FILE.is_file():
-            print(f"No prompt file at {PROMPT_FILE}")
+    if args.live and not (args.status or args.release or args.reset):
+        # Without the number a session cannot know which PR to work on.
+        if not (PROMPT_FILE.is_file()
+                and "{PR_NUMBER}" in PROMPT_FILE.read_text(encoding="utf-8")):
+            print(f"Write your prompt in {PROMPT_FILE} and include {{PR_NUMBER}} "
+                  "before using --live.")
             return 1
     if args.stop:
         lock = take_lock()

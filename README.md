@@ -23,7 +23,19 @@ every 150 seconds:
 
 ## How to use it
 
-Download `pr_watch.py` and keep it in its own folder. Run it from inside your clone, or add `--repo-dir "C:\path\to\clone"`.
+Download or clone this repository into its own folder, for example `C:\tools\pr-watch`. Run the script from inside the clone you want to watch, or add `--repo-dir "C:\path\to\clone"`.
+
+### First, set your prompt
+
+`.agents/prompt.md` is what every session is told. It ships containing only the word `prompt`. Replace it with your own instructions, and put `{PR_NUMBER}` where the pull request number belongs. `--live` refuses to run until you do.
+
+For example:
+
+```
+Complete pull request #{PR_NUMBER} of this repository. Fix its failing checks and
+valid review findings, and push only to its own branch. Never merge, force-push,
+or close it. This session is already named, so do not rename it.
+```
 
 ```powershell
 # 1. Preview. Launches nothing.
@@ -47,7 +59,7 @@ Nothing is launched without `--live`.
 | `--pick newest\|middle\|oldest` | Which waiting PRs go first (default `newest`) |
 | `--author LOGIN\|any` | Whose PRs get sessions (default: your own) |
 | `--only PR` | Consider only this PR |
-| `--prompt-file FILE` | Use your own prompt; `{PR_NUMBER}` is filled in |
+| `--prompt-file FILE` | Use another prompt file instead of `.agents/prompt.md` |
 | `--interval SECONDS` | Time between checks (default 150) |
 | `--repo-dir DIR` | Clone to watch (default: current folder) |
 | `--status` | Print the database |
@@ -76,4 +88,4 @@ The database `prs-<repository folder>.db` and the log `pr_watch.log` are written
 - Cloud sessions use the same GitHub rate limit as your account. After a limit error the script waits 15 minutes.
 - If a launch is interrupted, the PR is held as unknown. Check claude.ai, then use `--reset`.
 - It does not restart after a reboot.
-- A custom `--prompt-file` with several lines is passed to `claude.exe` directly, which an npm or native install provides.
+- A prompt with several lines is passed to `claude.exe` directly, which an npm or native install provides.
